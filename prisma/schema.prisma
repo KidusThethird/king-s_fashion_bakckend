@@ -1,0 +1,67 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Items {
+  id          Int      @id @default(autoincrement())
+  item_name   String?
+  item_model  String?
+  item_brand  String?
+  item_type   String?
+  lower_price Float?
+  upper_price Float?
+  image_url   String?
+  information String?
+  order       Orders[]
+  createdAt   DateTime @default(now())
+
+  @@map("items")
+}
+
+model Orders {
+  id      Int   @id @default(autoincrement())
+  item_id Int
+  item    Items @relation(fields: [item_id], references: [id])
+
+  status     String? @default("sold")
+  sold_price Float?
+  amount     Int?    @default(1)
+
+  createdAt DateTime @default(now())
+
+  @@map("orders")
+}
+
+model Sellers {
+  id              Int      @id @default(autoincrement())
+  seller_fname    String?
+  seller_lname    String?
+  seller_phone    String?
+  seller_email    String?
+  seller_username String   @unique
+  password        String
+  createdAt       DateTime @default(now())
+
+  @@map("sellers")
+}
+
+model Admins {
+  id             Int      @id @default(autoincrement())
+  admin_username String   @unique
+  password       String
+  createdAt      DateTime @default(now())
+
+  @@map("admins")
+}
